@@ -54,6 +54,19 @@ module ForemanLeapp
         assert_equal '0.22.0', action.send(:leapp_version, output)
       end
 
+      test 'prefers the report generator diagnostic to incidental rpm output' do
+        output = "leapp-0.21.0-1.el8.noarch\n===leapp_package===leapp-0.22.0-1.el8.noarch\n" +
+                 "===leap_upgrade_report_start===\n{}\n"
+
+        assert_equal '0.22.0', action.send(:leapp_version, output)
+      end
+
+      test 'does not use incidental rpm output after an empty diagnostic' do
+        output = "leapp-0.21.0-1.el8.noarch\n===leapp_package===\n"
+
+        assert_nil action.send(:leapp_version, output)
+      end
+
       test 'ignores other leapp packages' do
         output = "leapp-upgrade-el8toel9-0.25.0-1.el8.noarch\nleapp-0.22.0-1.el8.noarch\n"
 

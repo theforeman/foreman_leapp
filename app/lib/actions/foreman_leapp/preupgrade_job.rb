@@ -4,6 +4,7 @@ module Actions
   module ForemanLeapp
     class PreupgradeJob < Actions::EntryAction
       # The `rpm -q leapp` line of the job output, e.g. leapp-0.21.0-1.el8.noarch
+      LEAPP_PACKAGE_DIAGNOSTIC = /^===leapp_package===(.*)$/.freeze
       LEAPP_NVR = /^leapp-(\d[\d.]*)/.freeze
 
       def self.subscribe
@@ -39,6 +40,9 @@ module Actions
       # The version of the leapp package the report was generated with. It drives
       # how the remediation commands from the report have to be quoted.
       def leapp_version(job_output)
+        diagnostic = job_output[LEAPP_PACKAGE_DIAGNOSTIC, 1]
+        return diagnostic[LEAPP_NVR, 1] unless diagnostic.nil?
+
         job_output[LEAPP_NVR, 1]
       end
     end
